@@ -2,18 +2,22 @@ name: Oracle Cloud Instance Creator Bot
 
 on:
   schedule:
-    - cron: '*/2 * * * *' # සෑම විනාඩි 5කට වරක්ම බොට් එක ස්වයංක්‍රීයව ක්‍රියාත්මක වේ
+    - cron: '*/30 * * * *' # සෑම විනාඩි 30කට වරක්ම පරීක්ෂා කර බොට් එක නතර වී ඇත්නම් නැවත පණ ගන්වයි
   workflow_dispatch: # ඔබට අවශ්‍ය ඕනෑම වෙලාවක බටන් එක ඔබා රන් කිරීමට
+
+concurrency:
+  group: oci-bot
+  cancel-in-progress: false # එකවර බොට්ලා කිහිපයක් ධාවනය වී 429 Error ඒම වළක්වයි
 
 jobs:
   launch:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.x'
 
@@ -36,4 +40,4 @@ jobs:
 
     - name: Run Oracle Creator Script
       run: |
-        python main.py
+        python -u main.py
