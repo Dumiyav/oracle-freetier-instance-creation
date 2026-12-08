@@ -1,0 +1,39 @@
+name: Oracle Cloud Instance Creator Bot
+
+on:
+  schedule:
+    - cron: '*/5 * * * *' # සෑම විනාඩි 5කට වරක්ම බොට් එක ස්වයංක්‍රීයව ක්‍රියාත්මක වේ
+  workflow_dispatch: # ඔබට අවශ්‍ය ඕනෑම වෙලාවක බටන් එක ඔබා රන් කිරීමට
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/abstract/setup-python@v4
+      with:
+        python-version: '3.x'
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Generate OCI Config File
+      run: |
+        echo "[DEFAULT]" > oci_config
+        echo "user=${{ secrets.OCI_CONFIG_USER }}" >> oci_config
+        echo "tenancy=${{ secrets.OCI_CONFIG_TENANCY }}" >> oci_config
+        echo "fingerprint=${{ secrets.OCI_CONFIG_FINGERPRINT }}" >> oci_config
+        echo "region=${{ secrets.OCI_CONFIG_REGION }}" >> oci_config
+        echo "key_file=/home/runner/work/oracle-freetier-instance-creation/oracle-freetier-instance-creation/oci_api_private_key.pem" >> oci_config
+        
+        echo "${{ secrets.OCI_KEY_FILE }}" > oci_api_private_key.pem
+        chmod 600 oci_api_private_key.pem
+
+    - name: Run Oracle Creator Script
+      run: |
+        python main.py
