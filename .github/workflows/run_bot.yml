@@ -2,12 +2,15 @@ name: Oracle Cloud Instance Creator Bot
 
 on:
   schedule:
-    - cron: '*/30 * * * *' # සෑම විනාඩි 30කට වරක්ම පරීක්ෂා කර බොට් එක නතර වී ඇත්නම් නැවත පණ ගන්වයි
-  workflow_dispatch: # ඔබට අවශ්‍ය ඕනෑම වෙලාවක බටන් එක ඔබා රන් කිරීමට
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write # Allows the workflow to disable itself
 
 concurrency:
   group: oci-bot
-  cancel-in-progress: false # එකවර බොට්ලා කිහිපයක් ධාවනය වී 429 Error ඒම වළක්වයි
+  cancel-in-progress: false
 
 jobs:
   launch:
@@ -41,3 +44,13 @@ jobs:
     - name: Run Oracle Creator Script
       run: |
         python -u main.py
+
+    - name: Auto-Disable Workflow on Success
+      if: success()
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        if [ -f "INSTANCE_CREATED" ]; then
+          echo "Instance created! Disabling this workflow..."
+          gh workflow disable run_bot.yml
+        fi
